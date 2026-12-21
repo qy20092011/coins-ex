@@ -30,7 +30,7 @@ def get_total_balance():
     total_balance = 0.0
     
     binance.fetch_wallet_balance()
-    okx.fetch_balances()
+    okx.fetch_account_balance()
     bybit.fetch_asset_overview()
     bitget.fetch_account_assets()
     hyper.fetch_wallet_balance()
@@ -43,12 +43,22 @@ def get_total_balance():
 
     logger.info(f"Total Balance across all exchanges (USD): {int(total_balance)}")
 
-    return {"total_balance": int(total_balance), "currency": "USD", "exchanges": [
-        {"ex": "Binance", "balance": int(binance.balance_total)},
-        {"ex": "OKX", "balance": int(okx.balance_total)},
-        {"ex": "Bybit", "balance": int(bybit.balance_total)},
-        {"ex": "Bitget", "balance": int(bitget.balance_total)},
-        {"ex": "Hyperliquid", "balance": int(hyper.balance_total)}
+    total_long = 0.0
+    total_short = 0.0
+    binance.calculate_position_totals()
+    okx.calculate_position_totals()
+    bybit.calculate_position_totals()
+    bitget.calculate_position_totals()
+    hyper.calculate_position_totals()
+    total_long = binance.long_total + okx.long_total + bybit.long_total + bitget.long_total + hyper.long_total
+    total_short = binance.short_total + okx.short_total + bybit.short_total + bitget.short_total + hyper.short_total
+
+    return {"total_balance": int(total_balance), "total_long": int(total_long), "total_short": int(total_short), "currency": "USD", "exchanges": [
+        {"ex": "Binance", "balance": int(binance.balance_total), "long": int(binance.long_total), "short": int(binance.short_total)},
+        {"ex": "OKX", "balance": int(okx.balance_total), "long": int(okx.long_total), "short": int(okx.short_total)},
+        {"ex": "Bybit", "balance": int(bybit.balance_total), "long": int(bybit.long_total), "short": int(bybit.short_total)},
+        {"ex": "Bitget", "balance": int(bitget.balance_total), "long": int(bitget.long_total), "short": int(bitget.short_total)},
+        {"ex": "Hyperliquid", "balance": int(hyper.balance_total), "long": int(hyper.long_total), "short": int(hyper.short_total)}
     ]}
 
 @app.get("/analysis/eth-option")

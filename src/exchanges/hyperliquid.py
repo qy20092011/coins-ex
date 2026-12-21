@@ -1,3 +1,5 @@
+# https://github.com/hyperliquid-dex/hyperliquid-python-sdk/blob/master/hyperliquid/info.py
+
 import time
 import json
 import requests
@@ -15,6 +17,12 @@ class Hyper(Exchange):
         super().__init__(api_key, api_secret)
         self.base_url = "https://api.hyperliquid.xyz"
         self.balance_total = 0.0
+        self.long_total = 0.0
+        self.short_total = 0.0
+        self.spot_long = 0.0
+        self.spot_short = 0.0
+        self.pos_long = 0.0
+        self.pos_short = 0.0
 
     def fetch_wallet_balance(self) -> dict:
         """获取现货资产余额"""
@@ -53,6 +61,49 @@ class Hyper(Exchange):
         print(f"Hyperliquid Perp Response: {response}")
 
         return response
+
+    def fetch_user_state(self) -> dict:
+        endpoint = "/info"
+        payload = {
+            "type": "clearinghouseState",
+            "user": self.api_key
+        }
+        response = self._make_request(endpoint, payload)
+
+        margin_summary = response.get("marginSummary", {})
+        account_value = float(margin_summary.get("accountValue", 0))
+
+        self.balance_total = account_value
+        # print(f"Hyperliquid Perp Account Value (USD): {self.balance_total}")
+        # print(f"Hyperliquid Perp Response: {response}")
+
+        assetPositions = response.get("assetPositions", [])
+        self.pos_long = 0
+        self.pos_short = 0
+        if isinstance(assetPositions, list):
+            for pos in assetPositions:
+                position = pos.get("position", {})
+                if float(position.get("szi", 0)) > 0:
+                    self.pos_long += float(position.get("positionValue", 0))
+                elif float(position.get("szi", 0)) < 0:
+                    self.pos_short += float(position.get("positionValue", 0))
+
+        return response
+
+    def calculate_position_totals(self):
+        self.fetch_wallet_balance()
+        self.fetch_user_state()
+
+        self.long_total = int(self.spot_long + self.pos_long)
+        self.short_total = -int(self.spot_short + self.pos_short)
+
+        # print(f"Hyperliquid Total Long Value: {self.long_total}")
+        # print(f"Hyperliquid Total Short Value: {self.short_total}")
+
+        return {
+            "long_total": self.long_total,
+            "short_total": self.short_total
+        }
 
     def _make_request(self, endpoint: str, payload: dict) -> dict:
         url = f"{self.base_url}{endpoint}"
