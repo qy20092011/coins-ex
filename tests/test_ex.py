@@ -68,7 +68,7 @@ def test_hyper():
 
 if __name__ == "__main__":
     # test_binance()
-    # test_okx()
+    test_okx()
     # test_bybit()
     # test_bitget()
-    test_hyper()
+    # test_hyper()

@@ -100,7 +100,7 @@ class OKX(Exchange):
         self.fetch_account_positions()
     
         self.long_total = int(self.spot_long + self.pos_long)
-        self.short_total = -int(self.spot_short + self.pos_short)
+        self.short_total = int(self.spot_short - self.pos_short)
 
         # print(f"OKX Total Long Value: {self.long_total}")
         # print(f"OKX Total Short Value: {self.short_total}")
