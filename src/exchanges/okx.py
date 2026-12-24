@@ -55,9 +55,9 @@ class OKX(Exchange):
         self.spot_short = 0.0
 
         for balance in details:
-            if float(balance["cashBal"]) > 0:
+            if float(balance["eq"]) > 0:
                 self.spot_long += float(balance["eqUsd"])
-            elif float(balance["cashBal"]) < 0:
+            elif float(balance["eq"]) < 0:
                 self.spot_short += float(balance["eqUsd"])
 
         # print(f"fetch_account_balance OKX API Response: {details}")
